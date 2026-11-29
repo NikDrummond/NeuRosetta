@@ -9,9 +9,9 @@ from fixtures import make_invariance_tree
 from vedo import Mesh
 
 from neurosetta import describe
+from neurosetta.analysis.descriptors import select_describe_definitions
 from neurosetta.core.mesh import _Mesh
 from neurosetta.testing import make_synthetic_forest
-from neurosetta.utils.metrics.descriptors import select_describe_definitions
 
 
 @pytest.fixture
@@ -144,7 +144,7 @@ def test_unsupported_metric_explicit_raises(tree):
 
 
 def test_errors_warn_fills_nan(tree, monkeypatch):
-    import neurosetta.utils.metrics.descriptors as descriptors_mod
+    import neurosetta.analysis.descriptors as descriptors_mod
 
     def boom(*_args, **_kwargs):
         raise RuntimeError("boom")

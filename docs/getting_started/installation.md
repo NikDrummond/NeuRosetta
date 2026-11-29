@@ -22,26 +22,50 @@ use Miniconda, add `mamba` for faster dependency solves:
 conda install -n base -c conda-forge mamba -y
 ```
 
-To create a minimal environment manually you can do:
+Headless computational install (no Qt):
 
 ```bash
-mamba create -n nr -c conda-forge python=3.11 graph-tool pyside6
+mamba env create -f environment-headless.yml
+mamba activate nr-headless
+python -m pip install -e .
+```
+
+Development install, including the GUI, tests, and documentation tools:
+
+```bash
+mamba env create -f environment.yml
 mamba activate nr
+```
+
+A manual environment with only graph-tool, then the rest from the package:
+
+```bash
+mamba create -n nr -c conda-forge python=3.11 graph-tool
+mamba activate nr
+python -m pip install -e ".[gui]"   # drop [gui] if you do not want the desktop app
 ```
 
 (pyside6-note)=
 ```{note}
-### PySide6 Installation
+### PySide6 is optional
 
-`import neurosetta` currently imports the GUI. `pyproject.toml` lists PySide6 and vedo as required dependencies, so a working install needs them even for metric-only use. The GUI itself is only needed if you open a window. Making that import lazy is still open; do not omit PySide6 and expect `import neurosetta` to succeed.
+`import neurosetta` does not import Qt. Morphology, synapses, connectivity,
+and matplotlib/vedo plotting work without PySide6. `nr.start_GUI()` and
+`run_neuro_GUI` need the `gui` extra.
 
-`pyside6` should come from conda-forge, not pip, as PySide6 (Qt 6.5+) needs the system lib `libxcb-cursor0`, but PySide6 on PyPI still depends on OS X11 libs, so it won't install this.
+Install PySide6 from conda-forge when graph-tool came from conda-forge:
+`mamba install -c conda-forge pyside6`.
+
+PySide6 on PyPI does not pull in the system X11 cursor library
+(`libxcb-cursor0` on Debian/Ubuntu). The conda-forge build is the one to use
+on Linux.
 ```
 
 You can switch `nr` to whatever you want the environment to be named. For a working NeuRosetta install you will also need the remaining runtime
 dependencies (`numpy`, `scipy`, `pandas`, `matplotlib`, `vedo`, `trimesh`,
-`pyside6`, and others). The full list is in `environment.yml` and
-`pyproject.toml`.
+`pint`, and others). PySide6 is only required for the desktop GUI. The lists
+are in `environment.yml` (development), `environment-headless.yml`
+(computation), and `pyproject.toml`.
 
 Alternatively, if you have either cloned the [NeuRosetta](https://github.com/NikDrummond/NeuRosetta.git) repo from GitHub, downloaded the `environment.yml` file from the repo, or simply copied its contents into your own `.yml` file, you can create the needed environment with all dependencies as follows (this includes **graph_tool** amongst other requirements):
 

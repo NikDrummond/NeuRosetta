@@ -44,7 +44,11 @@ jobs:
         shell: bash -el {0}
         run: |
           cd docs
-          make html
+          make html SPHINXOPTS="-w /tmp/sphinx-build.log"
+          if grep -E "ERROR:" /tmp/sphinx-build.log; then
+            echo "Sphinx reported project errors. Intersphinx network warnings are not errors."
+            exit 1
+          fi
 
       - name: Upload Pages artifact
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

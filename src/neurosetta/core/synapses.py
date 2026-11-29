@@ -291,29 +291,6 @@ class Synapses:
     units_meta
         Extra unit metadata (voxel size/unit when ``units == \"voxel\"``).
 
-    Attributes
-    ----------
-    owner_id
-        Bound neuron ID, or ``None`` if unbound.
-    units, units_meta
-        Spatial unit declaration and voxel metadata.
-    columns
-        Current logical column names (required + annotations + mapping).
-    annotations
-        Extra named annotation arrays (not required / mapping columns).
-    mapping_meta
-        Mapping provenance dict (empty when unmapped).
-    is_mapped
-        True when the full mapping column set is present.
-    mapping_valid
-        True when mapped and ``mapping_meta[\"valid\"]`` is set.
-    coordinates
-        Raw ``(N, 3)`` float64 array from ``x,y,z``.
-    mapped_coordinates
-        Nearest points on the morphology (requires mapping).
-    pre, post, outputs, inputs
-        Type-filtered views (``outputs`` ≡ ``pre``, ``inputs`` ≡ ``post``).
-
     Notes
     -----
     - **Bind:** ``tree.set_synapses(...)`` / ``tree.add_synapses(...)``.
@@ -857,6 +834,7 @@ class Synapses:
 
     @property
     def columns(self) -> list[str]:
+        """Logical column names: required columns, annotations, and mapping columns."""
         cols = list(REQUIRED_COLUMNS)
         cols.extend(self._annotations.keys())
         if self.is_mapped:
@@ -870,6 +848,7 @@ class Synapses:
 
     @property
     def mapping_meta(self) -> dict[str, Any]:
+        """Mapping provenance. Empty when the table has not been mapped."""
         return self._mapping_meta
 
     @property

@@ -22,7 +22,7 @@ The second button switches to a [Bionic Reading](https://bionic-reading.com/br-a
 
 ## Why aren't we on Pip or conda yet?
 
-NeuRosetta is at version 0.1.0 and is not yet published on PyPI or conda-forge. graph-tool has to be installed from conda-forge, so a plain `pip install` is not a complete installation. A versioned release is appropriate once the validation suite in {doc}`development/publication_readiness` is part of the maintained test run.
+NeuRosetta is at version 0.1.0 and is not yet published on PyPI or conda-forge. graph-tool has to be installed from conda-forge, so a plain `pip install` is not a complete installation. PySide6 is optional. The validation record is {doc}`development/publication_readiness`. The release checklist is {doc}`development/release_checklist`.
 
 The lists below are the current roadmap. Checked items are already in the package.
 
@@ -140,6 +140,8 @@ tutorials/gui
 development/architecture
 development/extending_nr
 development/publication_readiness
+development/software_polish
+development/release_checklist
 ```
 
 ```{toctree}

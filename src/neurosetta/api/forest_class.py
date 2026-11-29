@@ -230,8 +230,12 @@ global_ : bool, default=False
 """.strip()
 
 
+# Replaced by the Forest parameter block below. ``bind`` is documented once.
+_FOREST_DOC_PARAMETERS = frozenset({"tree", "bind"})
+
+
 def _strip_tree_parameter(doc: str) -> str:
-    """Remove the implicit ``tree`` argument from a tree-op docstring."""
+    """Remove tree-op parameters that the Forest wrapper documents itself."""
 
     lines = doc.splitlines()
     out: list[str] = []
@@ -239,7 +243,7 @@ def _strip_tree_parameter(doc: str) -> str:
 
     for line in lines:
         stripped = line.strip()
-        if stripped.startswith("tree :"):
+        if any(stripped.startswith(f"{name} :") for name in _FOREST_DOC_PARAMETERS):
             skip = True
             continue
         if skip:
@@ -264,7 +268,7 @@ def _add_forest_parameters(doc: str | None) -> str:
     doc = _strip_tree_parameter(cleandoc(doc))
 
     if marker in doc:
-        return doc.replace(marker, f"{marker}\n{parameters}", 1)
+        return doc.replace(marker, f"{marker}\n{parameters}\n", 1)
 
     return f"{doc}\n\n{marker}\n{parameters}"
 

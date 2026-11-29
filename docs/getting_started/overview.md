@@ -117,17 +117,29 @@ Rule of thumb:
 
 Details: {doc}`io`.
 
-NeuRosetta generally much prefers `.nr` files, and they are generally significantly smaller and faster to read and write than standard text-based `.swc` files. Other file formats may be added later.
+Use `.nr` when the session needs metadata, graph properties, and units. Use SWC to exchange morphologies with other tools. `.nr` files are graph-tool archives; load them only from trusted sources. See {doc}`../api/io`.
 
 ## Reduced trees
 
 Full SWC reconstructions contain many **transitive** nodes (degree-2 chain
 points). **Reduction** collapses those while keeping root, branch, and leaf
-nodes — smaller graphs, less memory, faster ops. Additionally, NeuRosetta will do it's best to preserve elements from the 'full' reconstuction across to the 'reduced' version, such as cable length. 
+nodes. Mapped synapses and section cable are carried onto the surviving edges.
 
-NeuRosetta tracks reduction in `metadata["isReduced"]`. Cable-length semantics
-change after reduction: compute `Path_length` **before** reducing if you need
-path length along the original arbor. See {doc}`../tutorials/tree_surgery`.
+Two different facts are easy to mix up:
+
+- `tree.is_reduced()` is structural. It is true when the graph has no degree-2
+  vertices, including a tree that was traced that way and never passed through
+  `reduce_tree`.
+- `metadata["isReduced"]` records reduction state. `reduce_tree` sets it.
+  `update_reduced()` copies the structural predicate into the flag. Until
+  that call, a branch-only tree can be `is_reduced()` and still have
+  `isReduced` false.
+
+On a reduced edge, `Path_length` is the accumulated cable of the collapsed
+path. That can be longer than the straight line between the surviving nodes.
+`get_edge_length()` returns the stored cable when `Path_length` exists.
+`get_edge_length(recalculate=True)` returns the Euclidean chord. See
+{doc}`../tutorials/tree_surgery` and {doc}`../api/tree_ops/tree_checks`.
 
 ## Spatial units
 

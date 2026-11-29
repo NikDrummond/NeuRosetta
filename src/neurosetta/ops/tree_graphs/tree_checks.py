@@ -7,7 +7,23 @@ from .._doc_helpers import enrich_tree_graph_docstrings
 
 
 def check_reduced(tree: _Tree) -> bool:
-    """Check if the given tree has no transitive vertices (in-degree == out-degree == 1).
+    """Return whether the graph has no degree-2 vertices.
+
+    This is a structural predicate: every vertex is a root, a branch point,
+    or a leaf. It is true for a tree that was sampled that way, even when
+    :func:`~neurosetta.ops.tree_graphs.tree_editing.reduce_tree` never ran.
+
+    It is not ``metadata["isReduced"]``. That flag records reduction state.
+    :func:`reduce_tree` sets it to ``True``. A branch-only tree that was
+    never reduced can have ``is_reduced() is True`` and
+    ``metadata["isReduced"] is False`` until :func:`update_reduced` copies
+    this predicate into the flag.
+
+    Cable length does not follow this predicate. Stored ``Path_length`` is
+    section cable, including cable accumulated by reduction. The Euclidean
+    chord between the current endpoints is ``get_edge_length(recalculate=True)``.
+    On a reduced edge those two numbers differ when the collapsed path was
+    not a straight line.
 
     Parameters
     ----------
@@ -17,13 +33,17 @@ def check_reduced(tree: _Tree) -> bool:
     Returns
     -------
     bool
-        True if the tree has no transitive vertices (is reduced), False otherwise.
+        True when the graph has no transitive (degree-2) vertices.
     """
     return count_transitive_vertices(tree.graph) == 0
 
 
 def update_reduced(tree: _Tree) -> None:
-    """Update the 'isReduced' flag in the tree's metadata.
+    """Set ``metadata["isReduced"]`` from :func:`check_reduced`.
+
+    This copies the structural predicate into the metadata flag. It does not
+    run reduction, and it does not mean the tree passed through
+    :func:`~neurosetta.ops.tree_graphs.tree_editing.reduce_tree`.
 
     Parameters
     ----------

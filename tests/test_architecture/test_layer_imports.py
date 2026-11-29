@@ -15,19 +15,28 @@ ROOT = Path(__file__).resolve().parents[2] / "src" / "neurosetta"
 FORBIDDEN = {
     "utils": frozenset({"ops", "api", "gui", "analysis", "io"}),
     "core": frozenset({"ops", "api", "gui", "analysis", "io"}),
-    "ops": frozenset({"gui"}),
+    "ops": frozenset({"api", "gui"}),
 }
 
 # (path relative to src/neurosetta, imported layer). Do not extend casually.
+#
+# core -> ops stays. Tree, synapse, and mesh objects call operations from
+# methods. Moving those operations into core would put algorithms in the
+# data layer. The imports are inside methods so module import does not cycle.
+#
+# ops -> api stays only where an operation has to construct or recognise a
+# public mesh type (Tree_mesh / Forest_mesh). Those classes are the values
+# stored on tree.mesh. A core stand-in would change the public type.
 ALLOW = frozenset(
     {
-        ("utils/metrics/descriptors.py", "api"),
-        ("utils/metrics/descriptors.py", "ops"),
+        # Re-export only. The implementation is analysis/descriptors.py.
+        ("utils/metrics/descriptors.py", "analysis"),
         ("core/synapses.py", "ops"),
         ("core/tree.py", "ops"),
         ("core/tree_helpers.py", "ops"),
-        # ops -> api is also a cycle. Recorded here even though the rule
-        # above does not forbid api, so a future ban can start from this list.
+        ("ops/tree_graphs/tree_mesh.py", "api"),
+        ("ops/forest_ops/forest_meshes.py", "api"),
+        ("ops/plotting/viewer.py", "api"),
     }
 )
 

@@ -71,7 +71,7 @@ neurosetta/
 │   ├── geometry_utils/  # linear algebra, PCA, …
 │   ├── units/           # Pint registry
 │   ├── vedo_utils/      # mesh helpers
-│   └── metrics/         # describe() registry + tables
+│   └── metrics/         # metric registry (definitions only)
 ├── io/                  # SWC, NR, mesh
 ├── analysis/            # composed pipelines
 ├── gui/                 # Qt + vedo app
@@ -156,7 +156,18 @@ They have **no** knowledge of the `Tree` class.
 | `utils/geometry_utils/` | Linear algebra, rotations, PCA, projections, tolerances |
 | `utils/units/` | Pint registry, alias normalisation, voxel specs, coordinate rescaling |
 | `utils/vedo_utils/` | Mesh distance / shape helpers used by plotting and neuropil ops |
-| `utils/metrics/` | Metric registry + {func}`~neurosetta.describe` orchestration (tables, not new algorithms) |
+| `utils/metrics/` | Metric registry: definitions, domains, invariance. No Tree/Forest calls |
+
+{func}`~neurosetta.describe` lives in `analysis/descriptors.py`. It calls
+Tree and Forest methods and formats the table. `utils/metrics/descriptors.py`
+re-exports that function so older imports keep working. Do not add new
+orchestration there.
+
+`core` methods for synapses, meshes, units, and plotting import `ops` inside
+the method. That keeps the data objects usable without a second copy of the
+algorithm. `ops` imports `api` only to construct `Tree_mesh` / `Forest_mesh`.
+`tests/test_architecture/test_layer_imports.py` lists those files. A new
+import in the forbidden direction fails the test.
 
 ```{note}
 When adding a new tree metric: implement the graph logic in `utils/graph_utils/`
@@ -197,12 +208,11 @@ Thin user-facing classes:
 No metaclass magic — assignments in `api/tree_class.py`:
 
 ```python
-from ..ops.tree_graphs import count_nodes, reduce_tree, …
+from ..ops.tree_graphs import count_nodes, reduce_tree
 
 class Tree(_Tree):
     count_nodes = count_nodes
     get_reduced_tree = reduce_tree   # rename via alias
-    …
 ```
 
 So `tree.count_nodes()` is literally the same function object as

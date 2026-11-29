@@ -4,6 +4,11 @@ Status after the validation pass on 6 Nov 2026. This is a record of what was
 checked in the source tree, not a claim that every metric has an external
 proof.
 
+The software-polish pass on the same day made PySide6 optional and moved
+`describe()` out of `utils`. See `docs/development/software_polish.md`.
+The findings below are the validation record. Where a later pass changed
+the code, that file is the current status.
+
 Severity:
 
 - **Critical** — wrong numbers, lost data, or a result that cannot be reproduced.

@@ -30,3 +30,87 @@ jobs:
         shell: bash -el {0}
         # VTK/vedo Plotter needs a display; CI runners have none → exit 139 without xvfb
         run: xvfb-run -a pytest -q
+
+  headless:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: mamba-org/setup-micromamba@v3
+        with:
+          environment-file: environment-headless.yml
+          environment-name: nr-headless
+          create-args: >-
+            -y
+
+      - name: Install the package without the GUI extra
+        shell: bash -el {0}
+        run: python -m pip install -e ".[dev]"
+
+      - name: Confirm PySide6 is absent
+        shell: bash -el {0}
+        run: |
+          python -c "import importlib.util as u; assert u.find_spec('PySide6') is None, 'PySide6 leaked into the headless env'"
+
+      - name: Install xvfb
+        run: sudo apt-get update && sudo apt-get install -y xvfb
+
+      - name: Run tests without Qt
+        shell: bash -el {0}
+        run: xvfb-run -a pytest -q --no-cov
+
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: mamba-org/setup-micromamba@v3
+        with:
+          environment-file: environment-headless.yml
+          environment-name: nr-pkg
+          create-args: >-
+            -y
+
+      - name: Build sdist and wheel
+        shell: bash -el {0}
+        run: |
+          python -m pip install build
+          python -m build
+          python - << 'PY'
+          from pathlib import Path
+          import zipfile
+          wheels = list(Path("dist").glob("*.whl"))
+          sdists = list(Path("dist").glob("*.tar.gz"))
+          assert len(wheels) == 1, wheels
+          assert len(sdists) == 1, sdists
+          with zipfile.ZipFile(wheels[0]) as zf:
+              names = zf.namelist()
+          assert any(name.startswith("neurosetta/example_data/") for name in names), names
+          assert "neurosetta/__init__.py" in names
+          PY
+
+      - name: Install the wheel outside the source tree
+        shell: bash -el {0}
+        run: |
+          python -m pip install --force-reinstall --no-deps dist/neurosetta-*.whl
+          cd /tmp
+          python - << 'PY'
+          import importlib.util
+          from pathlib import Path
+          import neurosetta as nr
+          assert importlib.util.find_spec("PySide6") is None
+          assert "site-packages" in Path(nr.__file__).resolve().as_posix()
+          data = Path(nr.example_data_dir())
+          # example_data_dir() returns the nr/ subdirectory, not the parent.
+          assert data.is_dir() and any(data.glob("*.nr"))
+          forest = nr.load_example_data()
+          tree = forest[0]
+          assert tree.count_nodes() == nr.count_nodes(tree) > 0
+          try:
+              nr.start_GUI()
+          except ImportError as exc:
+              assert "GUI dependencies are not installed" in str(exc)
+          else:
+              raise SystemExit("start_GUI should fail without PySide6")
+          print("wheel smoke", nr.__version__, tree.count_nodes())
+          PY

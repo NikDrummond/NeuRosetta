@@ -55,6 +55,9 @@ def load(
 ):
     """Load one or more trees from disk.
 
+    ``.nr`` files are graph-tool archives and can contain pickled Python
+    objects in graph properties. Load them only from trusted sources.
+
     Load serialized tree graphs stored in `.nr` files. If a
     single file is provided, a single ``Tree`` instance is returned. If a
     directory is provided, behaviour depends on ``tree_id``: when set, only

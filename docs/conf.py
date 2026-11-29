@@ -96,6 +96,10 @@ autodoc_preserve_defaults = True
 
 napoleon_google_docstring = False
 napoleon_numpy_docstring = True
+# Napoleon escapes parameter names that end in an underscore (`global_`)
+# only when this is set. Without it, docutils treats `global_` as a link
+# to a target named "global".
+strip_signature_backslash = True
 napoleon_include_init_with_doc = True
 napoleon_attr_annotations = True
 

@@ -383,7 +383,7 @@ class AnatomicalFrame:
 
     def describe(self, obj, **kwargs):
         """Convenience wrapper for ``nr.describe(obj, reference_frame=self, ...)``."""
-        from ..utils.metrics.descriptors import describe as _describe
+        from ..analysis.descriptors import describe as _describe
 
         kwargs.setdefault("domains", "embedding")
         return _describe(obj, reference_frame=self, **kwargs)

@@ -16,6 +16,7 @@ dependencies:
   - gudhi
   - scikit-learn
   - scikit-image
+  - pint
   - pyside6
   - ipykernel
   - pytest
@@ -26,7 +27,6 @@ dependencies:
   - myst-parser
   - myst-nb
   - nbclient
-  - ipykernel
   - sphinx-autodoc-typehints
   - furo
   - sphinx-copybutton

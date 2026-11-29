@@ -6,6 +6,7 @@ import pytest
 from vedo import Sphere
 
 from neurosetta import AnatomicalFrame, Neuropil, Tree_mesh, import_mesh
+from neurosetta.analysis.descriptors import _coerce_anatomical_frame
 from neurosetta.core.mesh import (
     MESH_KIND_NEURON,
     MESH_KIND_NEUROPIL,
@@ -15,7 +16,6 @@ from neurosetta.core.mesh import (
     is_neuropil_mesh,
     mesh_kind_of,
 )
-from neurosetta.utils.metrics.descriptors import _coerce_anatomical_frame
 
 
 def test_tree_mesh_stamps_neuron_kind():

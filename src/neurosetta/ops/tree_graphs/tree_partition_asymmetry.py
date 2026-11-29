@@ -54,7 +54,7 @@ def get_partition_asymmetry(
         Whether to include the root when it is a branching node.
     property_name : str or None, default None
         Vertex property name used when bind=True.
-        Defaults to ``partition_asymmetry_<mode>``.
+        Defaults to ``partition_asymmetry_{mode}``.
 
     Returns
     -------

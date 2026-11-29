@@ -1,0 +1,25 @@
+# Computational environment. No Qt, no test runner, no documentation tools.
+# graph-tool comes from conda-forge. It is not on PyPI.
+# After creating the environment:
+#   mamba activate nr-headless
+#   python -m pip install -e .
+# Add the GUI with: python -m pip install -e ".[gui]"
+# or: mamba install -c conda-forge pyside6
+name: nr-headless
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - numpy
+  - numba
+  - pandas
+  - scipy
+  - matplotlib
+  - tqdm
+  - trimesh
+  - vedo
+  - graph-tool
+  - scikit-learn
+  - scikit-image
+  - pint

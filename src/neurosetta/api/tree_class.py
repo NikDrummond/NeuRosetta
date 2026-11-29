@@ -669,10 +669,10 @@ class Tree(_Tree):
 
     # --- checks ---
     is_reduced = check_reduced
-    """Check if tree has no transitive vertices."""
+    """True when the graph has no degree-2 vertices. Not metadata['isReduced']."""
 
     update_reduced = update_reduced
-    """Update isReduced flag in metadata."""
+    """Copy the structural reduced check into metadata['isReduced']."""
 
     # --- units ---
     get_units = get_units
