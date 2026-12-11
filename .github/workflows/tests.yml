@@ -98,7 +98,7 @@ jobs:
           import importlib.util
           from pathlib import Path
           import neurosetta as nr
-          assert importlib.util.find_spec("PySide6") is None
+          assert importlib.util.find_spec("PySide6") is None, "PySide6 leaked into the package env"
           assert "site-packages" in Path(nr.__file__).resolve().as_posix()
           data = Path(nr.example_data_dir())
           # example_data_dir() returns the nr/ subdirectory, not the parent.

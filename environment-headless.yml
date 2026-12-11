@@ -15,7 +15,9 @@ dependencies:
   - numba
   - pandas
   - scipy
-  - matplotlib
+  # matplotlib-base, not matplotlib. The conda-forge matplotlib metapackage
+  # depends on pyside6, which the headless CI jobs reject.
+  - matplotlib-base
   - tqdm
   - trimesh
   - vedo
