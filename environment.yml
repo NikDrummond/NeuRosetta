@@ -12,7 +12,8 @@ dependencies:
   - tqdm
   - trimesh
   - vedo
-  - graph-tool
+  # 4.0 removed graph_tool.topology (now graph_tool.structure).
+  - graph-tool >=3.9,<4
   - gudhi
   - scikit-learn
   - scikit-image

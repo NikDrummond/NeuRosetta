@@ -4,7 +4,7 @@ message: >-
   If you use NeuRosetta, cite Drummond, Zhao, and Borst, PLOS Computational
   Biology (2026), https://doi.org/10.1371/journal.pcbi.1014657. That paper is
   a biological study that introduced the toolbox. A dedicated software paper
-  and a software DOI are not available yet; do not invent one. Also cite this
+  and a software DOI are not available yet. Also cite this
   repository when you need to identify the software version.
 type: software
 authors:
